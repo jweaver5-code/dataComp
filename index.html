@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Complete Journey Analytics Dashboard</title>
+
+    <!-- Bootstrap CSS -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+      integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
+      crossorigin="anonymous"
+    />
+
+    <!-- Bootstrap Icons -->
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"
+    />
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="./styles/main.css" />
+  </head>
+  <body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary sticky-top">
+      <div class="container">
+        <a class="navbar-brand" href="#">
+          <i class="bi bi-graph-up"></i> Complete Journey Analytics
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <ul class="navbar-nav ms-auto">
+            <li class="nav-item">
+              <a class="nav-link" href="#overview">Overview</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="#campaigns">Campaigns</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="#products">Products</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="#manufacturers">Manufacturers</a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container-fluid py-4">
+      
+      <!-- Overview Section -->
+      <section id="overview" class="mb-5">
+        <div class="row">
+          <div class="col-12">
+            <h2 class="mb-4">Executive Summary</h2>
+            <p class="lead">Complete Journey Dataset Analysis - 2017 Customer Analytics</p>
+          </div>
+        </div>
+
+        <!-- Key Metrics Cards -->
+        <div class="row mb-4">
+          <div class="col-md-3">
+            <div class="card text-center h-100">
+              <div class="card-body">
+                <i class="bi bi-people-fill text-primary fs-1"></i>
+                <h5 class="card-title">Total Households</h5>
+                <p class="card-text fs-4" id="total-households">2,469</p>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="card text-center h-100">
+              <div class="card-body">
+                <i class="bi bi-cart-fill text-success fs-1"></i>
+                <h5 class="card-title">Total Transactions</h5>
+                <p class="card-text fs-4" id="total-transactions">1,469,307</p>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="card text-center h-100">
+              <div class="card-body">
+                <i class="bi bi-tag-fill text-warning fs-1"></i>
+                <h5 class="card-title">Coupon Engagement</h5>
+                <p class="card-text fs-4" id="coupon-engagement">51.2%</p>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="card text-center h-100">
+              <div class="card-body">
+                <i class="bi bi-graph-up-arrow text-info fs-1"></i>
+                <h5 class="card-title">Total Sales</h5>
+                <p class="card-text fs-4" id="total-sales">$4.6M</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Engagement Comparison Chart -->
+        <div class="row mb-4">
+          <div class="col-md-6">
+            <div class="card">
+              <div class="card-header">
+                <h5 class="card-title mb-0">Purchasing Behavior Comparison</h5>
+              </div>
+              <div class="card-body">
+                <canvas id="purchasingBehaviorChart"></canvas>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="card">
+              <div class="card-header">
+                <h5 class="card-title mb-0">Department Performance</h5>
+              </div>
+              <div class="card-body">
+                <canvas id="departmentChart"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Campaigns Section -->
+      <section id="campaigns" class="mb-5">
+        <div class="row">
+          <div class="col-12">
+            <h2 class="mb-4">Campaign Analysis</h2>
+          </div>
+        </div>
+
+        <div class="row mb-4">
+          <div class="col-md-6">
+            <div class="card">
+              <div class="card-header">
+                <h5 class="card-title mb-0">Campaign Types & Durations</h5>
+              </div>
+              <div class="card-body">
+                <canvas id="campaignTypesChart"></canvas>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="card">
+              <div class="card-header">
+                <h5 class="card-title mb-0">Campaign Performance by Type</h5>
+              </div>
+              <div class="card-body">
+                <div class="table-responsive">
+                  <table class="table table-striped">
+                    <thead>
+                      <tr>
+                        <th>Type</th>
+                        <th>Count</th>
+                        <th>Avg Duration</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>Type B</td>
+                        <td>17</td>
+                        <td>36.6 days</td>
+                      </tr>
+                      <tr>
+                        <td>Type C</td>
+                        <td>6</td>
+                        <td>74.5 days</td>
+                      </tr>
+                      <tr>
+                        <td>Type A</td>
+                        <td>4</td>
+                        <td>49.0 days</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Products Section -->
+      <section id="products" class="mb-5">
+        <div class="row">
+          <div class="col-12">
+            <h2 class="mb-4">Product Responsiveness</h2>
+          </div>
+        </div>
+
+        <div class="row mb-4">
+          <div class="col-md-6">
+            <div class="card">
+              <div class="card-header">
+                <h5 class="card-title mb-0">Top Departments by Promo Share</h5>
+              </div>
+              <div class="card-body">
+                <canvas id="promoShareChart"></canvas>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="card">
+              <div class="card-header">
+                <h5 class="card-title mb-0">Coupon Redemptions by Department</h5>
+              </div>
+              <div class="card-body">
+                <canvas id="couponRedemptionsChart"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Product Tables -->
+        <div class="row">
+          <div class="col-12">
+            <div class="card">
+              <div class="card-header">
+                <h5 class="card-title mb-0">Top Responsive Products by Department</h5>
+              </div>
+              <div class="card-body">
+                <div class="table-responsive">
+                  <table class="table table-striped" id="topProductsTable">
+                    <thead>
+                      <tr>
+                        <th>Department</th>
+                        <th>Product</th>
+                        <th>Brand</th>
+                        <th>Category</th>
+                        <th>Sales</th>
+                        <th>Promo Share</th>
+                        <th>Coupon Redemptions</th>
+                        <th>Profit</th>
+                        <th>Margin %</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <!-- Data will be loaded here -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Top Profitable Products -->
+        <div class="row mt-4">
+          <div class="col-12">
+            <div class="card">
+              <div class="card-header">
+                <h5 class="card-title mb-0">Top 10 Most Profitable Products</h5>
+              </div>
+              <div class="card-body">
+                <div class="table-responsive">
+                  <table class="table table-striped" id="topProfitableTable">
+                    <thead>
+                      <tr>
+                        <th>Rank</th>
+                        <th>Product</th>
+                        <th>Brand</th>
+                        <th>Category</th>
+                        <th>Sales</th>
+                        <th>Profit</th>
+                        <th>Margin %</th>
+                        <th>Coupon Used</th>
+                        <th>Promotion Used</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <!-- Data will be loaded here -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- Manufacturers Section -->
+      <section id="manufacturers" class="mb-5">
+        <div class="row">
+          <div class="col-12">
+            <h2 class="mb-4">Manufacturer Performance</h2>
+          </div>
+        </div>
+
+        <div class="row mb-4">
+          <div class="col-md-6">
+            <div class="card">
+              <div class="card-header">
+                <h5 class="card-title mb-0">Top Manufacturers by Sales</h5>
+              </div>
+              <div class="card-body">
+                <canvas id="manufacturerSalesChart"></canvas>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="card">
+              <div class="card-header">
+                <h5 class="card-title mb-0">Discount Strategy Analysis</h5>
+              </div>
+              <div class="card-body">
+                <canvas id="discountStrategyChart"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- Bootstrap JS bundle -->
+    <script
+      src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+      integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
+      crossorigin="anonymous"
+    ></script>
+
+    <!-- Custom JS -->
+    <script src="./scripts/main.js"></script>
+  </body>
+</html>
