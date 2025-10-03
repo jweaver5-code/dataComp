@@ -2,10 +2,10 @@ import pandas as pd
 import json
 import os
 
-DATA_DIR = "completejourney_py/completejourney_py/data"
+DATA_DIR = "../completejourney_py/completejourney_py/data"
 
-def load_enhanced_data():
-    """Load all real data with enhanced product details"""
+def load_coupon_influence_data():
+    """Load data with detailed coupon influence analysis"""
     
     # Load all required data
     transactions = pd.read_parquet(os.path.join(DATA_DIR, "transactions.parquet"))
@@ -16,7 +16,7 @@ def load_enhanced_data():
     campaign_descriptions = pd.read_parquet(os.path.join(DATA_DIR, "campaign_descriptions.parquet"))
     promotions = pd.read_parquet(os.path.join(DATA_DIR, "promotions.parquet"))
     
-    print("Loading enhanced data with product names and campaign details...")
+    print("Loading coupon influence analysis...")
     
     # 1. Campaign Analysis
     cd = campaign_descriptions.copy()
@@ -40,7 +40,7 @@ def load_enhanced_data():
     dept_analysis['promo_share'] = (dept_analysis['any_discount'] / dept_analysis['product_id'] * 100).round(1)
     dept_analysis.columns = ['department', 'sales', 'promo_transactions', 'total_transactions', 'promo_share']
     
-    # 3. Enhanced Product Analysis with Campaign Details
+    # 3. Enhanced Product Analysis with Coupon Influence
     product_analysis = tx_prod.groupby('product_id').agg({
         'sales_value': 'sum',
         'quantity': 'sum',
@@ -59,6 +59,8 @@ def load_enhanced_data():
     product_analysis['margin'] = (product_analysis['profit'] / product_analysis['sales_value'] * 100).round(1)
     product_analysis['has_coupon'] = (product_analysis['coupon_disc'] + product_analysis['coupon_match_disc']) > 0
     product_analysis['has_promo'] = product_analysis['retail_disc'] > 0
+    product_analysis['coupon_share'] = ((product_analysis['coupon_disc'] + product_analysis['coupon_match_disc']) / product_analysis['sales_value'] * 100).round(1)
+    product_analysis['coupon_influence_score'] = (product_analysis['coupon_disc'] + product_analysis['coupon_match_disc']) / product_analysis['sales_value'] * 100
     
     # Get campaign details for products
     product_campaigns = {}
@@ -82,7 +84,18 @@ def load_enhanced_data():
     # Top profitable products (30)
     top_profitable = product_analysis.nlargest(30, 'profit')
     
-    # 4. Manufacturer Analysis (30)
+    # 4. COUPON INFLUENCE ANALYSIS
+    # Products most influenced by coupons (by coupon discount amount)
+    coupon_influenced = product_analysis[product_analysis['has_coupon']].copy()
+    coupon_influenced = coupon_influenced.nlargest(30, 'coupon_influence_score')
+    
+    # Products with highest coupon redemptions
+    red_coupons = coupon_redemptions.merge(coupons[['coupon_upc', 'campaign_id', 'product_id']], on=['coupon_upc', 'campaign_id'], how='left')
+    product_redemptions = red_coupons.groupby('product_id').size().reset_index(name='coupon_redemptions')
+    product_analysis_with_redemptions = product_analysis.merge(product_redemptions, on='product_id', how='left').fillna({'coupon_redemptions': 0})
+    top_coupon_redemptions = product_analysis_with_redemptions[product_analysis_with_redemptions['coupon_redemptions'] > 0].nlargest(30, 'coupon_redemptions')
+    
+    # 5. Manufacturer Analysis (30)
     mfg_analysis = tx_prod.groupby('manufacturer_id').agg({
         'sales_value': 'sum',
         'retail_disc': 'sum',
@@ -103,7 +116,7 @@ def load_enhanced_data():
     mfg_analysis = mfg_analysis.merge(mfg_redemptions, on='manufacturer_id', how='left').fillna({'coupon_redemptions': 0})
     top_manufacturers = mfg_analysis.nlargest(30, 'sales_value')
     
-    # 5. Purchasing Behavior
+    # 6. Purchasing Behavior
     with_coupons = transactions[transactions['coupon_disc'] > 0]['sales_value'].mean()
     without_coupons = transactions[transactions['coupon_disc'] == 0]['sales_value'].mean()
     with_promotions = transactions[(transactions['retail_disc'] + transactions['coupon_disc'] + transactions['coupon_match_disc']) > 0]['sales_value'].mean()
@@ -117,6 +130,8 @@ def load_enhanced_data():
         'departments': dept_analysis.to_dict('records'),
         'topProducts': top_products.to_dict('records'),
         'topProfitable': top_profitable.to_dict('records'),
+        'couponInfluenced': coupon_influenced.to_dict('records'),
+        'topCouponRedemptions': top_coupon_redemptions.to_dict('records'),
         'manufacturers': top_manufacturers.to_dict('records'),
         'purchasingBehavior': {
             'withCoupons': round(with_coupons, 2),
@@ -131,12 +146,12 @@ def load_enhanced_data():
     
     return js_data
 
-def create_enhanced_html():
-    """Create HTML with enhanced product details and show more functionality"""
+def create_coupon_influence_html():
+    """Create HTML with coupon influence analysis"""
     
     # Generate the enhanced data
-    print("Generating enhanced data with product names and campaign details...")
-    js_data = load_enhanced_data()
+    print("Generating coupon influence analysis...")
+    js_data = load_coupon_influence_data()
     
     # Convert to JavaScript
     js_data_str = json.dumps(js_data, indent=2)
@@ -215,6 +230,13 @@ def create_enhanced_html():
         .btn-show-more {
             margin-top: 1rem;
         }
+        .coupon-highlight {
+            background-color: #fff3cd !important;
+        }
+        .influence-score {
+            font-weight: bold;
+            color: #dc3545;
+        }
     </style>
 </head>
 <body>
@@ -231,6 +253,9 @@ def create_enhanced_html():
                     </li>
                     <li class="nav-item">
                         <a class="nav-link" href="#products">Products</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#coupon-influence">Coupon Influence</a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link" href="#manufacturers">Manufacturers</a>
@@ -390,6 +415,86 @@ def create_enhanced_html():
             </div>
         </section>
 
+        <!-- NEW: Coupon Influence Section -->
+        <section id="coupon-influence" class="mb-5">
+            <div class="row">
+                <div class="col-12">
+                    <h2 class="mb-4">Coupon Influence Analysis</h2>
+                </div>
+            </div>
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">Products Most Influenced by Coupons (by Discount Impact)</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-striped table-hover" id="couponInfluencedTable">
+                                    <thead>
+                                        <tr>
+                                            <th>Rank</th>
+                                            <th>Product ID</th>
+                                            <th>Product Name</th>
+                                            <th>Brand</th>
+                                            <th>Category</th>
+                                            <th>Department</th>
+                                            <th>Sales</th>
+                                            <th>Coupon Discount</th>
+                                            <th>Coupon Share %</th>
+                                            <th>Influence Score</th>
+                                            <th>Campaign Type</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <!-- Data will be loaded here -->
+                                    </tbody>
+                                </table>
+                            </div>
+                            <button class="btn btn-outline-primary btn-show-more" onclick="toggleMoreRows('couponInfluencedTable', 'couponInfluenced')">
+                                Show More (20 additional)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">Products with Highest Coupon Redemptions</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-striped table-hover" id="couponRedemptionsTable">
+                                    <thead>
+                                        <tr>
+                                            <th>Rank</th>
+                                            <th>Product ID</th>
+                                            <th>Product Name</th>
+                                            <th>Brand</th>
+                                            <th>Category</th>
+                                            <th>Department</th>
+                                            <th>Sales</th>
+                                            <th>Coupon Redemptions</th>
+                                            <th>Coupon Share %</th>
+                                            <th>Campaign Type</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <!-- Data will be loaded here -->
+                                    </tbody>
+                                </table>
+                            </div>
+                            <button class="btn btn-outline-primary btn-show-more" onclick="toggleMoreRows('couponRedemptionsTable', 'topCouponRedemptions')">
+                                Show More (20 additional)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
         <!-- Manufacturers Section -->
         <section id="manufacturers" class="mb-5">
             <div class="row">
@@ -511,6 +616,8 @@ def create_enhanced_html():
         function loadTables() {
             loadTopProductsTable();
             loadTopProfitableTable();
+            loadCouponInfluencedTable();
+            loadCouponRedemptionsTable();
             loadManufacturersTable();
         }
 
@@ -566,6 +673,64 @@ def create_enhanced_html():
                     <td>${product.margin}%</td>
                     <td>${product.coupon_campaigns}</td>
                     <td>${product.promotion_weeks}</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function loadCouponInfluencedTable() {
+            const tbody = document.querySelector('#couponInfluencedTable tbody');
+            tbody.innerHTML = '';
+            
+            dashboardData.couponInfluenced.forEach((product, index) => {
+                const row = document.createElement('tr');
+                if (index >= 10) {
+                    row.classList.add('hidden-row');
+                }
+                
+                const productName = `${product.brand} ${product.product_type} ${product.package_size}`.trim();
+                const couponDiscount = product.coupon_disc + product.coupon_match_disc;
+                
+                row.innerHTML = `
+                    <td>${index + 1}</td>
+                    <td>${product.product_id}</td>
+                    <td>${productName}</td>
+                    <td>${product.brand}</td>
+                    <td>${product.product_category}</td>
+                    <td>${product.department}</td>
+                    <td>$${product.sales_value.toLocaleString()}</td>
+                    <td>$${couponDiscount.toLocaleString()}</td>
+                    <td>${product.coupon_share}%</td>
+                    <td class="influence-score">${product.coupon_influence_score.toFixed(1)}%</td>
+                    <td>${product.coupon_campaigns}</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function loadCouponRedemptionsTable() {
+            const tbody = document.querySelector('#couponRedemptionsTable tbody');
+            tbody.innerHTML = '';
+            
+            dashboardData.topCouponRedemptions.forEach((product, index) => {
+                const row = document.createElement('tr');
+                if (index >= 10) {
+                    row.classList.add('hidden-row');
+                }
+                
+                const productName = `${product.brand} ${product.product_type} ${product.package_size}`.trim();
+                
+                row.innerHTML = `
+                    <td>${index + 1}</td>
+                    <td>${product.product_id}</td>
+                    <td>${productName}</td>
+                    <td>${product.brand}</td>
+                    <td>${product.product_category}</td>
+                    <td>${product.department}</td>
+                    <td>$${product.sales_value.toLocaleString()}</td>
+                    <td>${product.coupon_redemptions.toLocaleString()}</td>
+                    <td>${product.coupon_share}%</td>
+                    <td>${product.coupon_campaigns}</td>
                 `;
                 tbody.appendChild(row);
             });
@@ -640,16 +805,15 @@ def create_enhanced_html():
 </html>'''
     
     # Write the new HTML file
-    with open('enhanced_dashboard.html', 'w') as f:
+    with open('coupon_influence_dashboard.html', 'w') as f:
         f.write(html_template)
     
-    print("Created enhanced_dashboard.html with your actual data!")
+    print("Created coupon_influence_dashboard.html with coupon influence analysis!")
     print(f"Total households: {js_data['totalHouseholds']:,}")
     print(f"Total transactions: {js_data['totalTransactions']:,}")
     print(f"Total sales: ${js_data['totalSales']:,.2f}")
-    print(f"Top products: {len(js_data['topProducts'])}")
-    print(f"Top profitable: {len(js_data['topProfitable'])}")
-    print(f"Manufacturers: {len(js_data['manufacturers'])}")
+    print(f"Coupon influenced products: {len(js_data['couponInfluenced'])}")
+    print(f"Top coupon redemptions: {len(js_data['topCouponRedemptions'])}")
 
 if __name__ == "__main__":
-    create_enhanced_html()
+    create_coupon_influence_html()

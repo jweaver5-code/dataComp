@@ -1,336 +1,452 @@
 <!doctype html>
 <html lang="en">
-  <head>
+<head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Complete Journey Analytics Dashboard</title>
-
-    <!-- Bootstrap CSS -->
-    <link
-      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-      rel="stylesheet"
-      integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
-      crossorigin="anonymous"
-    />
-
-    <!-- Bootstrap Icons -->
-    <link
-      rel="stylesheet"
-      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"
-    />
-
-    <!-- Chart.js -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" />
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
-    <!-- Custom CSS -->
-    <link rel="stylesheet" href="./styles/main.css" />
-  </head>
-  <body>
-    <!-- Navigation -->
-    <nav class="navbar navbar-expand-lg navbar-dark bg-primary sticky-top">
-      <div class="container">
-        <a class="navbar-brand" href="#">
-          <i class="bi bi-graph-up"></i> Complete Journey Analytics
-        </a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-          <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse" id="navbarNav">
-          <ul class="navbar-nav ms-auto">
-            <li class="nav-item">
-              <a class="nav-link" href="#overview">Overview</a>
-            </li>
-            <li class="nav-item">
-              <a class="nav-link" href="#campaigns">Campaigns</a>
-            </li>
-            <li class="nav-item">
-              <a class="nav-link" href="#products">Products</a>
-            </li>
-            <li class="nav-item">
-              <a class="nav-link" href="#manufacturers">Manufacturers</a>
-            </li>
-          </ul>
-        </div>
-      </div>
-    </nav>
-
-    <!-- Main Content -->
+    <style>
+        .metric-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .chart-container {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .table-responsive {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .section-title {
+            color: #2c3e50;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 10px;
+            margin-bottom: 30px;
+        }
+    </style>
+</head>
+<body>
     <div class="container-fluid py-4">
-      
-      <!-- Overview Section -->
-      <section id="overview" class="mb-5">
-        <div class="row">
-          <div class="col-12">
-            <h2 class="mb-4">Executive Summary</h2>
-            <p class="lead">Complete Journey Dataset Analysis - 2017 Customer Analytics</p>
-          </div>
-        </div>
-
-        <!-- Key Metrics Cards -->
-        <div class="row mb-4">
-          <div class="col-md-3">
-            <div class="card text-center h-100">
-              <div class="card-body">
-                <i class="bi bi-people-fill text-primary fs-1"></i>
-                <h5 class="card-title">Total Households</h5>
-                <p class="card-text fs-4" id="total-households">2,469</p>
-              </div>
+        <h1 class="text-center mb-5">Complete Journey Analytics Dashboard</h1>
+        
+        <!-- Engagement Analysis -->
+        <div class="row mb-5">
+            <div class="col-12">
+                <h2 class="section-title">Household Engagement Analysis</h2>
             </div>
-          </div>
-          <div class="col-md-3">
-            <div class="card text-center h-100">
-              <div class="card-body">
-                <i class="bi bi-cart-fill text-success fs-1"></i>
-                <h5 class="card-title">Total Transactions</h5>
-                <p class="card-text fs-4" id="total-transactions">1,469,307</p>
-              </div>
-            </div>
-          </div>
-          <div class="col-md-3">
-            <div class="card text-center h-100">
-              <div class="card-body">
-                <i class="bi bi-tag-fill text-warning fs-1"></i>
-                <h5 class="card-title">Coupon Engagement</h5>
-                <p class="card-text fs-4" id="coupon-engagement">51.2%</p>
-              </div>
-            </div>
-          </div>
-          <div class="col-md-3">
-            <div class="card text-center h-100">
-              <div class="card-body">
-                <i class="bi bi-graph-up-arrow text-info fs-1"></i>
-                <h5 class="card-title">Total Sales</h5>
-                <p class="card-text fs-4" id="total-sales">$4.6M</p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Engagement Comparison Chart -->
-        <div class="row mb-4">
-          <div class="col-md-6">
-            <div class="card">
-              <div class="card-header">
-                <h5 class="card-title mb-0">Purchasing Behavior Comparison</h5>
-              </div>
-              <div class="card-body">
-                <canvas id="purchasingBehaviorChart"></canvas>
-              </div>
-            </div>
-          </div>
-          <div class="col-md-6">
-            <div class="card">
-              <div class="card-header">
-                <h5 class="card-title mb-0">Department Performance</h5>
-              </div>
-              <div class="card-body">
-                <canvas id="departmentChart"></canvas>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Campaigns Section -->
-      <section id="campaigns" class="mb-5">
-        <div class="row">
-          <div class="col-12">
-            <h2 class="mb-4">Campaign Analysis</h2>
-          </div>
-        </div>
-
-        <div class="row mb-4">
-          <div class="col-md-6">
-            <div class="card">
-              <div class="card-header">
-                <h5 class="card-title mb-0">Campaign Types & Durations</h5>
-              </div>
-              <div class="card-body">
-                <canvas id="campaignTypesChart"></canvas>
-              </div>
-            </div>
-          </div>
-          <div class="col-md-6">
-            <div class="card">
-              <div class="card-header">
-                <h5 class="card-title mb-0">Campaign Performance by Type</h5>
-              </div>
-              <div class="card-body">
-                <div class="table-responsive">
-                  <table class="table table-striped">
-                    <thead>
-                      <tr>
-                        <th>Type</th>
-                        <th>Count</th>
-                        <th>Avg Duration</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr>
-                        <td>Type B</td>
-                        <td>17</td>
-                        <td>36.6 days</td>
-                      </tr>
-                      <tr>
-                        <td>Type C</td>
-                        <td>6</td>
-                        <td>74.5 days</td>
-                      </tr>
-                      <tr>
-                        <td>Type A</td>
-                        <td>4</td>
-                        <td>49.0 days</td>
-                      </tr>
-                    </tbody>
-                  </table>
+            <div class="col-md-4">
+                <div class="metric-card text-center">
+                    <h3 id="totalHouseholds">-</h3>
+                    <p>Total Households</p>
                 </div>
-              </div>
             </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Products Section -->
-      <section id="products" class="mb-5">
-        <div class="row">
-          <div class="col-12">
-            <h2 class="mb-4">Product Responsiveness</h2>
-          </div>
-        </div>
-
-        <div class="row mb-4">
-          <div class="col-md-6">
-            <div class="card">
-              <div class="card-header">
-                <h5 class="card-title mb-0">Top Departments by Promo Share</h5>
-              </div>
-              <div class="card-body">
-                <canvas id="promoShareChart"></canvas>
-              </div>
-            </div>
-          </div>
-          <div class="col-md-6">
-            <div class="card">
-              <div class="card-header">
-                <h5 class="card-title mb-0">Coupon Redemptions by Department</h5>
-              </div>
-              <div class="card-body">
-                <canvas id="couponRedemptionsChart"></canvas>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Product Tables -->
-        <div class="row">
-          <div class="col-12">
-            <div class="card">
-              <div class="card-header">
-                <h5 class="card-title mb-0">Top Responsive Products by Department</h5>
-              </div>
-              <div class="card-body">
-                <div class="table-responsive">
-                  <table class="table table-striped" id="topProductsTable">
-                    <thead>
-                      <tr>
-                        <th>Department</th>
-                        <th>Product</th>
-                        <th>Brand</th>
-                        <th>Category</th>
-                        <th>Sales</th>
-                        <th>Promo Share</th>
-                        <th>Coupon Redemptions</th>
-                        <th>Profit</th>
-                        <th>Margin %</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <!-- Data will be loaded here -->
-                    </tbody>
-                  </table>
+            <div class="col-md-4">
+                <div class="metric-card text-center">
+                    <h3 id="couponEngagement">-</h3>
+                    <p>Coupon Engagement Rate</p>
                 </div>
-              </div>
             </div>
-          </div>
-        </div>
-
-        <!-- Top Profitable Products -->
-        <div class="row mt-4">
-          <div class="col-12">
-            <div class="card">
-              <div class="card-header">
-                <h5 class="card-title mb-0">Top 10 Most Profitable Products</h5>
-              </div>
-              <div class="card-body">
-                <div class="table-responsive">
-                  <table class="table table-striped" id="topProfitableTable">
-                    <thead>
-                      <tr>
-                        <th>Rank</th>
-                        <th>Product</th>
-                        <th>Brand</th>
-                        <th>Category</th>
-                        <th>Sales</th>
-                        <th>Profit</th>
-                        <th>Margin %</th>
-                        <th>Coupon Used</th>
-                        <th>Promotion Used</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <!-- Data will be loaded here -->
-                    </tbody>
-                  </table>
+            <div class="col-md-4">
+                <div class="metric-card text-center">
+                    <h3 id="promoEngagement">-</h3>
+                    <p>Promotion Engagement Rate</p>
                 </div>
-              </div>
             </div>
-          </div>
         </div>
-      </section>
-
-
-      <!-- Manufacturers Section -->
-      <section id="manufacturers" class="mb-5">
-        <div class="row">
-          <div class="col-12">
-            <h2 class="mb-4">Manufacturer Performance</h2>
-          </div>
-        </div>
-
-        <div class="row mb-4">
-          <div class="col-md-6">
-            <div class="card">
-              <div class="card-header">
-                <h5 class="card-title mb-0">Top Manufacturers by Sales</h5>
-              </div>
-              <div class="card-body">
-                <canvas id="manufacturerSalesChart"></canvas>
-              </div>
+        
+        <!-- Campaign Performance Analysis -->
+        <div class="row mb-5">
+            <div class="col-12">
+                <h2 class="section-title">Campaign Performance Analysis</h2>
             </div>
-          </div>
-          <div class="col-md-6">
-            <div class="card">
-              <div class="card-header">
-                <h5 class="card-title mb-0">Discount Strategy Analysis</h5>
-              </div>
-              <div class="card-body">
-                <canvas id="discountStrategyChart"></canvas>
-              </div>
+            
+            <!-- Campaign Sales & Profits Chart -->
+            <div class="col-md-6">
+                <div class="chart-container">
+                    <h4>Total Sales by Campaign Type</h4>
+                    <canvas id="campaignSalesChart"></canvas>
+                </div>
             </div>
-          </div>
+            
+            <!-- Campaign Profits Chart -->
+            <div class="col-md-6">
+                <div class="chart-container">
+                    <h4>Total Profits by Campaign Type</h4>
+                    <canvas id="campaignProfitsChart"></canvas>
+                </div>
+            </div>
+            
+            <!-- Campaign Performance Table -->
+            <div class="col-12">
+                <div class="table-responsive">
+                    <h4>Campaign Performance Metrics</h4>
+                    <div class="table-responsive">
+                        <table class="table table-striped" id="campaignPerformanceTable">
+                            <thead>
+                                <tr>
+                                    <th>Campaign Type</th>
+                                    <th>Total Sales</th>
+                                    <th>Total Profit</th>
+                                    <th>Sales per Campaign</th>
+                                    <th>Profit per Campaign</th>
+                                    <th>Unique Households</th>
+                                    <th>Unique Products</th>
+                                    <th>Coupon Usage Rate</th>
+                                    <th>Promo Usage Rate</th>
+                                </tr>
+                            </thead>
+                            <tbody id="campaignPerformanceTableBody">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
         </div>
-      </section>
-
+        
+        <!-- Department Analysis -->
+        <div class="row mb-5">
+            <div class="col-12">
+                <h2 class="section-title">Top 15 Departments Analysis</h2>
+            </div>
+            <div class="col-12">
+                <div class="chart-container">
+                    <h4>Top 15 Departments by Sales</h4>
+                    <canvas id="departmentChart"></canvas>
+                </div>
+            </div>
+            <div class="col-12">
+                <div class="table-responsive">
+                    <h4>Top 15 Departments - Detailed Metrics</h4>
+                    <div class="table-responsive">
+                        <table class="table table-striped" id="departmentTable">
+                            <thead>
+                                <tr>
+                                    <th>Department</th>
+                                    <th>Total Sales</th>
+                                    <th>Total Profit</th>
+                                    <th>Unique Households</th>
+                                    <th>Unique Products</th>
+                                    <th>Coupon Usage Rate</th>
+                                    <th>Promo Usage Rate</th>
+                                </tr>
+                            </thead>
+                            <tbody id="departmentTableBody">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Top Products by Department -->
+        <div class="row mb-5">
+            <div class="col-12">
+                <h2 class="section-title">Top 5 Products by Top 5 Departments</h2>
+            </div>
+            <div class="col-12">
+                <div class="table-responsive">
+                    <h4>Top 5 Products in Each Top 5 Department</h4>
+                    <div class="table-responsive">
+                        <table class="table table-striped" id="topProductsTable">
+                            <thead>
+                                <tr>
+                                    <th>Department</th>
+                                    <th>Product Name</th>
+                                    <th>Brand</th>
+                                    <th>Category</th>
+                                    <th>Total Sales</th>
+                                    <th>Total Profit</th>
+                                    <th>Coupon Usage</th>
+                                    <th>Promo Usage</th>
+                                </tr>
+                            </thead>
+                            <tbody id="topProductsTableBody">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Before/After Sales Analysis -->
+        <div class="row mb-5">
+            <div class="col-12">
+                <h2 class="section-title">Top 20 Products: Sales Before vs After Coupons & Promotions</h2>
+            </div>
+            
+            <div class="col-md-3">
+                <div class="metric-card text-center">
+                    <h3 id="baselineSales">-</h3>
+                    <p>Baseline Sales<br>(No Discount)</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="metric-card text-center">
+                    <h3 id="promotionalSales">-</h3>
+                    <p>Promotional Sales<br>(With Discount)</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="metric-card text-center">
+                    <h3 id="promotionalShare">-</h3>
+                    <p>Promotional Share<br>of Total Sales</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="metric-card text-center">
+                    <h3 id="totalProducts">-</h3>
+                    <p>Total Products<br>Analyzed</p>
+                </div>
+            </div>
+            
+            <div class="col-12">
+                <div class="chart-container">
+                    <h4>Top 20 Products: Baseline vs Promotional Sales</h4>
+                    <canvas id="beforeAfterChart"></canvas>
+                </div>
+            </div>
+            
+            <div class="col-12">
+                <div class="chart-container">
+                    <h4>Promotional Share by Product</h4>
+                    <canvas id="promotionalShareChart"></canvas>
+                </div>
+            </div>
+        </div>
     </div>
 
-    <!-- Bootstrap JS bundle -->
-    <script
-      src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
-      integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
-      crossorigin="anonymous"
-    ></script>
-
-    <!-- Custom JS -->
-    <script src="./scripts/main.js"></script>
-  </body>
+    <script>
+        const dashboardData = {"engagement_data": {"total_households": 2469, "coupon_engaged": 1559, "promo_engaged": 2464, "coupon_engagement_rate": 63.14, "promo_engagement_rate": 99.8}, "campaign_performance": [{"campaign_type": "Type A", "sales_value_sum": 263277.91, "sales_value_count": 83022, "sales_value_mean": 3.17, "profit_sum": 194688.96, "profit_mean": 2.35, "quantity_sum": 110232, "household_id_nunique": 362, "product_id_nunique": 8654, "has_coupon_sum": 4490, "has_promo_sum": 44828, "total_transactions": 83022, "total_sales": 263277.91, "total_profit": 194688.96, "avg_transaction_value": 3.17, "avg_profit_per_transaction": 2.35, "unique_households": 362, "unique_products": 8654, "coupon_usage_rate": 5.41, "promo_usage_rate": 54.0, "campaign_count": 4, "sales_per_campaign": 65819.48, "profit_per_campaign": 48672.24, "transactions_per_campaign": 20756.0, "sales_responsiveness": 12.63, "profit_responsiveness": 10.19, "quantity_responsiveness": 0.92}, {"campaign_type": "Type B", "sales_value_sum": 14626.35, "sales_value_count": 3825, "sales_value_mean": 3.82, "profit_sum": 11479.0, "profit_mean": 3.0, "quantity_sum": 4790, "household_id_nunique": 107, "product_id_nunique": 711, "has_coupon_sum": 666, "has_promo_sum": 2401, "total_transactions": 3825, "total_sales": 14626.35, "total_profit": 11479.0, "avg_transaction_value": 3.82, "avg_profit_per_transaction": 3.0, "unique_households": 107, "unique_products": 711, "coupon_usage_rate": 17.41, "promo_usage_rate": 62.77, "campaign_count": 17, "sales_per_campaign": 860.37, "profit_per_campaign": 675.24, "transactions_per_campaign": 225.0, "sales_responsiveness": 61.94, "profit_responsiveness": 63.6, "quantity_responsiveness": -5.56}, {"campaign_type": "Type C", "sales_value_sum": 4753.62, "sales_value_count": 2109, "sales_value_mean": 2.25, "profit_sum": 3599.52, "profit_mean": 1.71, "quantity_sum": 3233, "household_id_nunique": 30, "product_id_nunique": 143, "has_coupon_sum": 381, "has_promo_sum": 975, "total_transactions": 2109, "total_sales": 4753.62, "total_profit": 3599.52, "avg_transaction_value": 2.25, "avg_profit_per_transaction": 1.71, "unique_households": 30, "unique_products": 143, "coupon_usage_rate": 18.07, "promo_usage_rate": 46.23, "campaign_count": 6, "sales_per_campaign": 792.27, "profit_per_campaign": 599.92, "transactions_per_campaign": 352.0, "sales_responsiveness": 1.83, "profit_responsiveness": -9.51, "quantity_responsiveness": 16.97}], "campaign_types": [{"campaign_type": "Type A", "count": 4, "avg_duration": 49.0, "min_duration": 46, "max_duration": 55}, {"campaign_type": "Type B", "count": 17, "avg_duration": 36.6, "min_duration": 32, "max_duration": 61}, {"campaign_type": "Type C", "count": 6, "avg_duration": 74.5, "min_duration": 32, "max_duration": 161}], "top_15_departments": [{"department": "GROCERY", "sales_value": 2316393.89, "quantity": 1242944, "profit": 1844833.07, "household_id": 2458, "product_id": 29566, "has_coupon": 14619, "has_promo": 533548, "total_transactions": 928997, "avg_transaction_value": 2.49, "coupon_usage_rate": 1.57, "promo_usage_rate": 57.43, "avg_profit_per_transaction": 1.99}, {"department": "DRUG GM", "sales_value": 596827.45, "quantity": 198635, "profit": 533574.79, "household_id": 2404, "product_id": 22946, "has_coupon": 2763, "has_promo": 46547, "total_transactions": 156171, "avg_transaction_value": 3.82, "coupon_usage_rate": 1.77, "promo_usage_rate": 29.81, "avg_profit_per_transaction": 3.42}, {"department": "FUEL", "sales_value": 329594.45, "quantity": 129662940, "profit": 319281.34, "household_id": 1136, "product_id": 14, "has_coupon": 0, "has_promo": 11836, "total_transactions": 12997, "avg_transaction_value": 25.36, "coupon_usage_rate": 0.0, "promo_usage_rate": 91.07, "avg_profit_per_transaction": 24.57}, {"department": "PRODUCE", "sales_value": 322858.82, "quantity": 185444, "profit": 280522.77, "household_id": 2350, "product_id": 2323, "has_coupon": 291, "has_promo": 35690, "total_transactions": 147651, "avg_transaction_value": 2.19, "coupon_usage_rate": 0.2, "promo_usage_rate": 24.17, "avg_profit_per_transaction": 1.9}, {"department": "MEAT", "sales_value": 308575.33, "quantity": 67526, "profit": 205655.37, "household_id": 2175, "product_id": 1745, "has_coupon": 26, "has_promo": 27714, "total_transactions": 49822, "avg_transaction_value": 6.19, "coupon_usage_rate": 0.05, "promo_usage_rate": 55.63, "avg_profit_per_transaction": 4.13}, {"department": "MEAT-PCKGD", "sales_value": 232282.53, "quantity": 83423, "profit": 162362.15, "household_id": 2228, "product_id": 1752, "has_coupon": 770, "has_promo": 40071, "total_transactions": 63041, "avg_transaction_value": 3.68, "coupon_usage_rate": 1.22, "promo_usage_rate": 63.56, "avg_profit_per_transaction": 2.58}, {"department": "DELI", "sales_value": 148344.06, "quantity": 37954, "profit": 134463.33, "household_id": 2019, "product_id": 1801, "has_coupon": 118, "has_promo": 15001, "total_transactions": 35478, "avg_transaction_value": 4.18, "coupon_usage_rate": 0.33, "promo_usage_rate": 42.28, "avg_profit_per_transaction": 3.79}, {"department": "MISCELLANEOUS", "sales_value": 78858.67, "quantity": 21361882, "profit": 76813.7, "household_id": 1298, "product_id": 385, "has_coupon": 2, "has_promo": 1777, "total_transactions": 4871, "avg_transaction_value": 16.19, "coupon_usage_rate": 0.04, "promo_usage_rate": 36.48, "avg_profit_per_transaction": 15.77}, {"department": "PASTRY", "sales_value": 69116.68000000001, "quantity": 28132, "profit": 59450.54, "household_id": 2053, "product_id": 1666, "has_coupon": 18, "has_promo": 7261, "total_transactions": 21719, "avg_transaction_value": 3.18, "coupon_usage_rate": 0.08, "promo_usage_rate": 33.43, "avg_profit_per_transaction": 2.74}, {"department": "NUTRITION", "sales_value": 57261.22, "quantity": 25024, "profit": 49890.33, "household_id": 1420, "product_id": 2265, "has_coupon": 124, "has_promo": 8388, "total_transactions": 18595, "avg_transaction_value": 3.08, "coupon_usage_rate": 0.67, "promo_usage_rate": 45.11, "avg_profit_per_transaction": 2.68}, {"department": "SEAFOOD-PCKGD", "sales_value": 35977.46, "quantity": 8028, "profit": 23755.75, "household_id": 1337, "product_id": 439, "has_coupon": 90, "has_promo": 4411, "total_transactions": 6428, "avg_transaction_value": 5.6, "coupon_usage_rate": 1.4, "promo_usage_rate": 68.62, "avg_profit_per_transaction": 3.7}, {"department": "FLORAL", "sales_value": 22303.18, "quantity": 3160, "profit": 21564.97, "household_id": 902, "product_id": 646, "has_coupon": 7, "has_promo": 143, "total_transactions": 2590, "avg_transaction_value": 8.61, "coupon_usage_rate": 0.27, "promo_usage_rate": 5.52, "avg_profit_per_transaction": 8.33}, {"department": "COSMETICS", "sales_value": 18987.44, "quantity": 4640, "profit": 14435.39, "household_id": 978, "product_id": 2083, "has_coupon": 76, "has_promo": 1824, "total_transactions": 4470, "avg_transaction_value": 4.25, "coupon_usage_rate": 1.7, "promo_usage_rate": 40.81, "avg_profit_per_transaction": 3.23}, {"department": "SALAD BAR", "sales_value": 17812.4, "quantity": 6185, "profit": 17137.06, "household_id": 894, "product_id": 43, "has_coupon": 0, "has_promo": 866, "total_transactions": 5559, "avg_transaction_value": 3.2, "coupon_usage_rate": 0.0, "promo_usage_rate": 15.58, "avg_profit_per_transaction": 3.08}, {"department": "SEAFOOD", "sales_value": 17081.36, "quantity": 2589, "profit": 13709.44, "household_id": 609, "product_id": 265, "has_coupon": 0, "has_promo": 881, "total_transactions": 2339, "avg_transaction_value": 7.3, "coupon_usage_rate": 0.0, "promo_usage_rate": 37.67, "avg_profit_per_transaction": 5.86}], "top_products_by_department": {"GROCERY": [{"product_id": 1029743, "sales_value": 22729.71, "quantity": 9264, "profit": 21140.09, "brand": "Private", "product_category": "FLUID MILK PRODUCTS", "product_type": "FLUID MILK WHITE ONLY", "package_size": "1 GA", "has_coupon": 14, "has_promo": 1859, "product_name": "Private FLUID MILK WHITE ONLY 1 GA"}, {"product_id": 1106523, "sales_value": 15629.95, "quantity": 6367, "profit": 14648.25, "brand": "Private", "product_category": "FLUID MILK PRODUCTS", "product_type": "FLUID MILK WHITE ONLY", "package_size": "1 GA", "has_coupon": 6, "has_promo": 1126, "product_name": "Private FLUID MILK WHITE ONLY 1 GA"}, {"product_id": 995242, "sales_value": 15602.59, "quantity": 13043, "profit": 6874.82, "brand": "Private", "product_category": "FLUID MILK PRODUCTS", "product_type": "FLUID MILK WHITE ONLY", "package_size": "Unknown", "has_coupon": 1, "has_promo": 6157, "product_name": "Private FLUID MILK WHITE ONLY Unknown"}, {"product_id": 5569230, "sales_value": 13410.460000000001, "quantity": 4413, "profit": 5714.820000000001, "brand": "National", "product_category": "SOFT DRINKS", "product_type": "SOFT DRINKS 12/18&15PK CAN CAR", "package_size": "12 OZ", "has_coupon": 164, "has_promo": 2636, "product_name": "National SOFT DRINKS 12/18&15PK CAN CAR 12 OZ"}, {"product_id": 1133018, "sales_value": 8436.41, "quantity": 7181, "profit": 3526.9, "brand": "Private", "product_category": "FLUID MILK PRODUCTS", "product_type": "FLUID MILK WHITE ONLY", "package_size": "Unknown", "has_coupon": 1, "has_promo": 3604, "product_name": "Private FLUID MILK WHITE ONLY Unknown"}], "DRUG GM": [{"product_id": 1075368, "sales_value": 4929.97, "quantity": 1352, "profit": 4903.97, "brand": "National", "product_category": "CIGARETTES", "product_type": "CIGARETTES", "package_size": "974246  PK", "has_coupon": 14, "has_promo": 0, "product_name": "National CIGARETTES 974246  PK"}, {"product_id": 948670, "sales_value": 3886.6, "quantity": 441, "profit": 3886.6, "brand": "National", "product_category": "TICKETS", "product_type": "TICKETS", "package_size": "Unknown", "has_coupon": 0, "has_promo": 0, "product_name": "National TICKETS Unknown"}, {"product_id": 982469, "sales_value": 3853.12, "quantity": 338, "profit": 3196.62, "brand": "National", "product_category": "INFANT FORMULA", "product_type": "INFANT FORMULA SPECIALTY", "package_size": "12.9 OZ", "has_coupon": 0, "has_promo": 202, "product_name": "National INFANT FORMULA SPECIALTY 12.9 OZ"}, {"product_id": 1013928, "sales_value": 3180.0, "quantity": 318, "profit": 3180.0, "brand": "National", "product_category": "PREPAID WIRELESS&ACCESSORIES", "product_type": "PREPAID WIRELESS CARDS", "package_size": "Unknown", "has_coupon": 0, "has_promo": 0, "product_name": "National PREPAID WIRELESS CARDS Unknown"}, {"product_id": 1775642, "sales_value": 2644.48, "quantity": 84, "profit": 2485.48, "brand": "National", "product_category": "CIGARETTES", "product_type": "CIGARETTES", "package_size": "CTN", "has_coupon": 22, "has_promo": 0, "product_name": "National CIGARETTES CTN"}], "FUEL": [{"product_id": 6534178, "sales_value": 303116.02, "quantity": 126868510, "profit": 292900.48, "brand": "Private", "product_category": "COUPON/MISC ITEMS", "product_type": "GASOLINE-REG UNLEADED", "package_size": "Unknown", "has_coupon": 0, "has_promo": 11581, "product_name": "Private GASOLINE-REG UNLEADED Unknown"}, {"product_id": 6533765, "sales_value": 19451.66, "quantity": 1150, "profit": 19451.66, "brand": "Private", "product_category": "FUEL", "product_type": "GASOLINE-REG UNLEADED", "package_size": "Unknown", "has_coupon": 0, "has_promo": 0, "product_name": "Private GASOLINE-REG UNLEADED Unknown"}, {"product_id": 1404121, "sales_value": 2465.43, "quantity": 1008736, "profit": 2427.49, "brand": "Private", "product_category": "COUPON/MISC ITEMS", "product_type": "GASOLINE-REG UNLEADED", "package_size": "Unknown", "has_coupon": 0, "has_promo": 103, "product_name": "Private GASOLINE-REG UNLEADED Unknown"}, {"product_id": 397896, "sales_value": 2008.01, "quantity": 829893, "profit": 1982.98, "brand": "Private", "product_category": "COUPON/MISC ITEMS", "product_type": "GASOLINE-REG UNLEADED", "package_size": "Unknown", "has_coupon": 0, "has_promo": 72, "product_name": "Private GASOLINE-REG UNLEADED Unknown"}, {"product_id": 480014, "sales_value": 738.78, "quantity": 313840, "profit": 722.94, "brand": "Private", "product_category": "COUPON/MISC ITEMS", "product_type": "GASOLINE-REG UNLEADED", "package_size": "Unknown", "has_coupon": 0, "has_promo": 25, "product_name": "Private GASOLINE-REG UNLEADED Unknown"}], "PRODUCE": [{"product_id": 1082185, "sales_value": 17219.59, "quantity": 17639, "profit": 16191.81, "brand": "National", "product_category": "TROPICAL FRUIT", "product_type": "BANANAS", "package_size": "40 LB", "has_coupon": 0, "has_promo": 2854, "product_name": "National BANANAS 40 LB"}, {"product_id": 1127831, "sales_value": 11500.01, "quantity": 5304, "profit": 7084.1900000000005, "brand": "National", "product_category": "BERRIES", "product_type": "STRAWBERRIES", "package_size": "16 OZ", "has_coupon": 0, "has_promo": 1928, "product_name": "National STRAWBERRIES 16 OZ"}, {"product_id": 866211, "sales_value": 7301.12, "quantity": 2182, "profit": 6133.42, "brand": "National", "product_category": "GRAPES", "product_type": "GRAPES WHITE", "package_size": "18 LB", "has_coupon": 0, "has_promo": 760, "product_name": "National GRAPES WHITE 18 LB"}, {"product_id": 854852, "sales_value": 6422.89, "quantity": 2386, "profit": 4463.35, "brand": "National", "product_category": "TOMATOES", "product_type": "TOMATOES HOTHOUSE ON THE VINE", "package_size": "13 LB", "has_coupon": 0, "has_promo": 891, "product_name": "National TOMATOES HOTHOUSE ON THE VINE 13 LB"}, {"product_id": 878996, "sales_value": 6364.03, "quantity": 2169, "profit": 4571.47, "brand": "National", "product_category": "GRAPES", "product_type": "GRAPES RED", "package_size": "18 LB", "has_coupon": 0, "has_promo": 1075, "product_name": "National GRAPES RED 18 LB"}], "MEAT": [{"product_id": 916122, "sales_value": 16120.01, "quantity": 3935, "profit": -1261.59, "brand": "National", "product_category": "CHICKEN", "product_type": "CHICKEN BREAST BONELESS", "package_size": "Unknown", "has_coupon": 0, "has_promo": 2462, "product_name": "National CHICKEN BREAST BONELESS Unknown"}, {"product_id": 1044078, "sales_value": 11445.7, "quantity": 3833, "profit": 6843.93, "brand": "National", "product_category": "BEEF", "product_type": "LEAN", "package_size": "Unknown", "has_coupon": 0, "has_promo": 1715, "product_name": "National LEAN Unknown"}, {"product_id": 844179, "sales_value": 11270.46, "quantity": 3064, "profit": 7870.63, "brand": "National", "product_category": "BEEF", "product_type": "PRIMAL", "package_size": "Unknown", "has_coupon": 0, "has_promo": 1677, "product_name": "National PRIMAL Unknown"}, {"product_id": 874972, "sales_value": 7905.59, "quantity": 945, "profit": 6778.95, "brand": "National", "product_category": "BEEF", "product_type": "SELECT BEEF", "package_size": "Unknown", "has_coupon": 0, "has_promo": 541, "product_name": "National SELECT BEEF Unknown"}, {"product_id": 12810393, "sales_value": 5576.43, "quantity": 1527, "profit": 2731.37, "brand": "National", "product_category": "PORK", "product_type": "ENHANCED", "package_size": "Unknown", "has_coupon": 0, "has_promo": 800, "product_name": "National ENHANCED Unknown"}]}, "before_after_data": [{"product_id": 6534178, "product_name": "Private GASOLINE-REG UNLEADED Unknown", "department": "FUEL", "baseline_sales": 15.0, "promotional_sales": 303101.02, "total_sales": 303116.02, "baseline_share": 0.0, "promotional_share": 100.0}, {"product_id": 6533889, "product_name": "Private GASOLINE-REG UNLEADED Unknown", "department": "MISCELLANEOUS", "baseline_sales": 0.0, "promotional_sales": 27467.61, "total_sales": 27467.61, "baseline_share": 0.0, "promotional_share": 100.0}, {"product_id": 1029743, "product_name": "Private FLUID MILK WHITE ONLY 1 GA", "department": "GROCERY", "baseline_sales": 18021.71, "promotional_sales": 4708.0, "total_sales": 22729.71, "baseline_share": 79.29, "promotional_share": 20.71}, {"product_id": 6534166, "product_name": "Private GASOLINE-REG UNLEADED Unknown", "department": "MISCELLANEOUS", "baseline_sales": 0.0, "promotional_sales": 20477.54, "total_sales": 20477.54, "baseline_share": 0.0, "promotional_share": 100.0}, {"product_id": 6533765, "product_name": "Private GASOLINE-REG UNLEADED Unknown", "department": "FUEL", "baseline_sales": 19451.660000000003, "promotional_sales": 0.0, "total_sales": 19451.660000000003, "baseline_share": 100.0, "promotional_share": 0.0}, {"product_id": 1082185, "product_name": "National BANANAS 40 LB", "department": "PRODUCE", "baseline_sales": 14999.369999999999, "promotional_sales": 2220.22, "total_sales": 17219.59, "baseline_share": 87.11, "promotional_share": 12.89}, {"product_id": 916122, "product_name": "National CHICKEN BREAST BONELESS Unknown", "department": "MEAT", "baseline_sales": 309.15000000000003, "promotional_sales": 15810.86, "total_sales": 16120.01, "baseline_share": 1.92, "promotional_share": 98.08}, {"product_id": 1106523, "product_name": "Private FLUID MILK WHITE ONLY 1 GA", "department": "GROCERY", "baseline_sales": 12821.4, "promotional_sales": 2808.55, "total_sales": 15629.95, "baseline_share": 82.03, "promotional_share": 17.97}, {"product_id": 995242, "product_name": "Private FLUID MILK WHITE ONLY Unknown", "department": "GROCERY", "baseline_sales": 2530.1899999999996, "promotional_sales": 13072.4, "total_sales": 15602.59, "baseline_share": 16.22, "promotional_share": 83.78}, {"product_id": 5569230, "product_name": "National SOFT DRINKS 12/18&15PK CAN CAR 12 OZ", "department": "GROCERY", "baseline_sales": 670.2900000000001, "promotional_sales": 12740.17, "total_sales": 13410.460000000001, "baseline_share": 5.0, "promotional_share": 95.0}, {"product_id": 1127831, "product_name": "National STRAWBERRIES 16 OZ", "department": "PRODUCE", "baseline_sales": 5683.310000000001, "promotional_sales": 5816.700000000001, "total_sales": 11500.010000000002, "baseline_share": 49.42, "promotional_share": 50.58}, {"product_id": 1044078, "product_name": "National LEAN Unknown", "department": "MEAT", "baseline_sales": 3815.0499999999997, "promotional_sales": 7630.65, "total_sales": 11445.699999999999, "baseline_share": 33.33, "promotional_share": 66.67}, {"product_id": 844179, "product_name": "National PRIMAL Unknown", "department": "MEAT", "baseline_sales": 2954.6600000000003, "promotional_sales": 8315.8, "total_sales": 11270.46, "baseline_share": 26.22, "promotional_share": 73.78}, {"product_id": 1133018, "product_name": "Private FLUID MILK WHITE ONLY Unknown", "department": "GROCERY", "baseline_sales": 1240.8, "promotional_sales": 7195.61, "total_sales": 8436.41, "baseline_share": 14.71, "promotional_share": 85.29}, {"product_id": 874972, "product_name": "National SELECT BEEF Unknown", "department": "MEAT", "baseline_sales": 1834.47, "promotional_sales": 6071.119999999999, "total_sales": 7905.589999999999, "baseline_share": 23.2, "promotional_share": 76.8}, {"product_id": 1126899, "product_name": "Private FLUID MILK WHITE ONLY 1 GA", "department": "GROCERY", "baseline_sales": 6505.6900000000005, "promotional_sales": 1300.2599999999998, "total_sales": 7805.950000000001, "baseline_share": 83.34, "promotional_share": 16.66}, {"product_id": 1005186, "product_name": "National SALAD BAR FRESH FRUIT Unknown", "department": "SALAD BAR", "baseline_sales": 6510.08, "promotional_sales": 852.29, "total_sales": 7362.37, "baseline_share": 88.42, "promotional_share": 11.58}, {"product_id": 866211, "product_name": "National GRAPES WHITE 18 LB", "department": "PRODUCE", "baseline_sales": 5572.92, "promotional_sales": 1728.2, "total_sales": 7301.12, "baseline_share": 76.33, "promotional_share": 23.67}, {"product_id": 5569471, "product_name": "National SOFT DRINKS 12/18&15PK CAN CAR 12 OZ", "department": "GROCERY", "baseline_sales": 223.43, "promotional_sales": 6906.23, "total_sales": 7129.66, "baseline_share": 3.13, "promotional_share": 96.87}, {"product_id": 1070820, "product_name": "Private FLUID MILK WHITE ONLY 1 GA", "department": "GROCERY", "baseline_sales": 5637.969999999999, "promotional_sales": 1314.4099999999999, "total_sales": 6952.379999999999, "baseline_share": 81.09, "promotional_share": 18.91}], "before_after_summary": {"total_baseline_sales": 108797.15000000001, "total_promotional_sales": 449537.64, "total_sales": 558334.79, "baseline_share": 19.49, "promotional_share": 80.51}};
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeCharts();
+            populateMetrics();
+            populateTables();
+        });
+        
+        function initializeCharts() {
+            // Campaign Sales Chart
+            const campaignSalesCtx = document.getElementById('campaignSalesChart').getContext('2d');
+            new Chart(campaignSalesCtx, {
+                type: 'bar',
+                data: {
+                    labels: dashboardData.campaign_performance.map(c => c.campaign_type),
+                    datasets: [{
+                        label: 'Total Sales ($)',
+                        data: dashboardData.campaign_performance.map(c => c.total_sales),
+                        backgroundColor: 'rgba(54, 162, 235, 0.8)',
+                        borderColor: 'rgba(54, 162, 235, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+            
+            // Campaign Profits Chart
+            const campaignProfitsCtx = document.getElementById('campaignProfitsChart').getContext('2d');
+            new Chart(campaignProfitsCtx, {
+                type: 'bar',
+                data: {
+                    labels: dashboardData.campaign_performance.map(c => c.campaign_type),
+                    datasets: [{
+                        label: 'Total Profit ($)',
+                        data: dashboardData.campaign_performance.map(c => c.total_profit),
+                        backgroundColor: 'rgba(255, 99, 132, 0.8)',
+                        borderColor: 'rgba(255, 99, 132, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+            
+            // Department Chart
+            const departmentCtx = document.getElementById('departmentChart').getContext('2d');
+            new Chart(departmentCtx, {
+                type: 'bar',
+                data: {
+                    labels: dashboardData.top_15_departments.map(d => d.department),
+                    datasets: [{
+                        label: 'Total Sales ($)',
+                        data: dashboardData.top_15_departments.map(d => d.sales_value),
+                        backgroundColor: 'rgba(75, 192, 192, 0.8)',
+                        borderColor: 'rgba(75, 192, 192, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+            
+            // Before vs After Chart
+            const beforeAfterCtx = document.getElementById('beforeAfterChart').getContext('2d');
+            new Chart(beforeAfterCtx, {
+                type: 'bar',
+                data: {
+                    labels: dashboardData.before_after_data.map(p => p.product_name.length > 25 ? p.product_name.substring(0, 25) + '...' : p.product_name),
+                    datasets: [{
+                        label: 'Baseline Sales (No Discount)',
+                        data: dashboardData.before_after_data.map(p => p.baseline_sales),
+                        backgroundColor: 'rgba(54, 162, 235, 0.8)',
+                        borderColor: 'rgba(54, 162, 235, 1)',
+                        borderWidth: 1
+                    }, {
+                        label: 'Promotional Sales (With Discount)',
+                        data: dashboardData.before_after_data.map(p => p.promotional_sales),
+                        backgroundColor: 'rgba(255, 99, 132, 0.8)',
+                        borderColor: 'rgba(255, 99, 132, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            stacked: false
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'top'
+                        }
+                    }
+                }
+            });
+            
+            // Promotional Share Chart
+            const promotionalShareCtx = document.getElementById('promotionalShareChart').getContext('2d');
+            new Chart(promotionalShareCtx, {
+                type: 'bar',
+                data: {
+                    labels: dashboardData.before_after_data.map(p => p.product_name.length > 20 ? p.product_name.substring(0, 20) + '...' : p.product_name),
+                    datasets: [{
+                        label: 'Promotional Share (%)',
+                        data: dashboardData.before_after_data.map(p => p.promotional_share),
+                        backgroundColor: 'rgba(75, 192, 192, 0.8)',
+                        borderColor: 'rgba(75, 192, 192, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+        }
+        
+        function populateMetrics() {
+            document.getElementById('totalHouseholds').textContent = dashboardData.engagement_data.total_households.toLocaleString();
+            document.getElementById('couponEngagement').textContent = dashboardData.engagement_data.coupon_engagement_rate + '%';
+            document.getElementById('promoEngagement').textContent = dashboardData.engagement_data.promo_engagement_rate + '%';
+            
+            document.getElementById('baselineSales').textContent = '$' + dashboardData.before_after_summary.total_baseline_sales.toLocaleString();
+            document.getElementById('promotionalSales').textContent = '$' + dashboardData.before_after_summary.total_promotional_sales.toLocaleString();
+            document.getElementById('promotionalShare').textContent = dashboardData.before_after_summary.promotional_share + '%';
+            document.getElementById('totalProducts').textContent = dashboardData.before_after_data.length;
+        }
+        
+        function populateTables() {
+            // Campaign Performance table
+            const campaignTbody = document.getElementById('campaignPerformanceTableBody');
+            campaignTbody.innerHTML = '';
+            dashboardData.campaign_performance.forEach(campaign => {
+                const row = campaignTbody.insertRow();
+                row.innerHTML = `
+                    <td>${campaign.campaign_type}</td>
+                    <td>$${campaign.total_sales.toLocaleString()}</td>
+                    <td>$${campaign.total_profit.toLocaleString()}</td>
+                    <td>$${campaign.sales_per_campaign.toLocaleString()}</td>
+                    <td>$${campaign.profit_per_campaign.toLocaleString()}</td>
+                    <td>${campaign.unique_households.toLocaleString()}</td>
+                    <td>${campaign.unique_products.toLocaleString()}</td>
+                    <td>${campaign.coupon_usage_rate}%</td>
+                    <td>${campaign.promo_usage_rate}%</td>
+                `;
+            });
+            
+            // Department table
+            const deptTbody = document.getElementById('departmentTableBody');
+            deptTbody.innerHTML = '';
+            dashboardData.top_15_departments.forEach(dept => {
+                const row = deptTbody.insertRow();
+                row.innerHTML = `
+                    <td>${dept.department}</td>
+                    <td>$${dept.sales_value.toLocaleString()}</td>
+                    <td>$${dept.profit.toLocaleString()}</td>
+                    <td>${dept.household_id.toLocaleString()}</td>
+                    <td>${dept.product_id.toLocaleString()}</td>
+                    <td>${dept.coupon_usage_rate}%</td>
+                    <td>${dept.promo_usage_rate}%</td>
+                `;
+            });
+            
+            // Top products table
+            const productsTbody = document.getElementById('topProductsTableBody');
+            productsTbody.innerHTML = '';
+            Object.keys(dashboardData.top_products_by_department).forEach(deptName => {
+                const products = dashboardData.top_products_by_department[deptName];
+                products.forEach(product => {
+                    const row = productsTbody.insertRow();
+                    row.innerHTML = `
+                        <td>${deptName}</td>
+                        <td>${product.product_name}</td>
+                        <td>${product.brand}</td>
+                        <td>${product.product_category}</td>
+                        <td>$${product.sales_value.toLocaleString()}</td>
+                        <td>$${product.profit.toLocaleString()}</td>
+                        <td>${product.has_coupon}</td>
+                        <td>${product.has_promo}</td>
+                    `;
+                });
+            });
+        }
+    </script>
+</body>
 </html>

@@ -2,10 +2,10 @@ import pandas as pd
 import json
 import os
 
-DATA_DIR = "completejourney_py/completejourney_py/data"
+DATA_DIR = "../completejourney_py/completejourney_py/data"
 
-def load_real_data():
-    """Load all real data from your analysis"""
+def load_enhanced_data():
+    """Load all real data with enhanced product details"""
     
     # Load all required data
     transactions = pd.read_parquet(os.path.join(DATA_DIR, "transactions.parquet"))
@@ -16,7 +16,7 @@ def load_real_data():
     campaign_descriptions = pd.read_parquet(os.path.join(DATA_DIR, "campaign_descriptions.parquet"))
     promotions = pd.read_parquet(os.path.join(DATA_DIR, "promotions.parquet"))
     
-    print("Loading real data from your analysis...")
+    print("Loading enhanced data with product names and campaign details...")
     
     # 1. Campaign Analysis
     cd = campaign_descriptions.copy()
@@ -30,7 +30,7 @@ def load_real_data():
     campaign_types.columns = ['type', 'count', 'avg_duration']
     
     # 2. Department Analysis
-    tx_prod = transactions.merge(products[['product_id', 'department', 'manufacturer_id', 'brand', 'product_category']], on='product_id', how='left')
+    tx_prod = transactions.merge(products[['product_id', 'department', 'manufacturer_id', 'brand', 'product_category', 'product_type', 'package_size']], on='product_id', how='left')
     tx_prod['any_discount'] = (tx_prod['retail_disc'] + tx_prod['coupon_disc'] + tx_prod['coupon_match_disc']) > 0
     dept_analysis = tx_prod.groupby('department').agg({
         'sales_value': 'sum',
@@ -40,7 +40,7 @@ def load_real_data():
     dept_analysis['promo_share'] = (dept_analysis['any_discount'] / dept_analysis['product_id'] * 100).round(1)
     dept_analysis.columns = ['department', 'sales', 'promo_transactions', 'total_transactions', 'promo_share']
     
-    # 3. Product Analysis
+    # 3. Enhanced Product Analysis with Campaign Details
     product_analysis = tx_prod.groupby('product_id').agg({
         'sales_value': 'sum',
         'quantity': 'sum',
@@ -50,6 +50,8 @@ def load_real_data():
         'department': 'first',
         'brand': 'first',
         'product_category': 'first',
+        'product_type': 'first',
+        'package_size': 'first',
         'manufacturer_id': 'first'
     }).reset_index()
     product_analysis['total_discount'] = product_analysis['retail_disc'] + product_analysis['coupon_disc'] + product_analysis['coupon_match_disc']
@@ -58,13 +60,29 @@ def load_real_data():
     product_analysis['has_coupon'] = (product_analysis['coupon_disc'] + product_analysis['coupon_match_disc']) > 0
     product_analysis['has_promo'] = product_analysis['retail_disc'] > 0
     
-    # Top products by sales
-    top_products = product_analysis.nlargest(15, 'sales_value')
+    # Get campaign details for products
+    product_campaigns = {}
+    product_promotions = {}
     
-    # Top profitable products
-    top_profitable = product_analysis.nlargest(10, 'profit')
+    # Get coupon campaign details
+    red_coupons = coupon_redemptions.merge(coupons[['coupon_upc', 'campaign_id', 'product_id']], on=['coupon_upc', 'campaign_id'], how='left')
+    red_campaigns = red_coupons.merge(campaign_descriptions[['campaign_id', 'campaign_type']], on='campaign_id', how='left')
+    product_campaign_types = red_campaigns.groupby('product_id')['campaign_type'].apply(lambda x: list(x.unique())).to_dict()
     
-    # 4. Manufacturer Analysis
+    # Get promotion details
+    product_promo_weeks = promotions.groupby('product_id')['week'].apply(lambda x: list(x.unique())).to_dict()
+    
+    # Add campaign and promotion details to products
+    product_analysis['coupon_campaigns'] = product_analysis['product_id'].map(product_campaign_types).fillna('').apply(lambda x: ', '.join(x) if x else 'None')
+    product_analysis['promotion_weeks'] = product_analysis['product_id'].map(product_promo_weeks).fillna('').apply(lambda x: f"{len(x)} weeks" if x else 'None')
+    
+    # Top products by sales (30)
+    top_products = product_analysis.nlargest(30, 'sales_value')
+    
+    # Top profitable products (30)
+    top_profitable = product_analysis.nlargest(30, 'profit')
+    
+    # 4. Manufacturer Analysis (30)
     mfg_analysis = tx_prod.groupby('manufacturer_id').agg({
         'sales_value': 'sum',
         'retail_disc': 'sum',
@@ -83,25 +101,13 @@ def load_real_data():
     mfg_redemptions = red_mfg.groupby('manufacturer_id').size().reset_index(name='coupon_redemptions')
     
     mfg_analysis = mfg_analysis.merge(mfg_redemptions, on='manufacturer_id', how='left').fillna({'coupon_redemptions': 0})
-    top_manufacturers = mfg_analysis.nlargest(10, 'sales_value')
+    top_manufacturers = mfg_analysis.nlargest(30, 'sales_value')
     
     # 5. Purchasing Behavior
     with_coupons = transactions[transactions['coupon_disc'] > 0]['sales_value'].mean()
     without_coupons = transactions[transactions['coupon_disc'] == 0]['sales_value'].mean()
     with_promotions = transactions[(transactions['retail_disc'] + transactions['coupon_disc'] + transactions['coupon_match_disc']) > 0]['sales_value'].mean()
     without_promotions = transactions[(transactions['retail_disc'] + transactions['coupon_disc'] + transactions['coupon_match_disc']) == 0]['sales_value'].mean()
-    
-    # 6. Discount Depth Analysis
-    transactions['total_discount'] = transactions['retail_disc'] + transactions['coupon_disc'] + transactions['coupon_match_disc']
-    transactions['discount_depth'] = (transactions['total_discount'] / transactions['sales_value']).clip(lower=0).fillna(0)
-    bins = [0, 0.05, 0.10, 0.20, 0.50, 1.0, float('inf')]
-    labels = ['0-5%','5-10%','10-20%','20-50%','50-100%','>100%']
-    transactions['discount_bucket'] = pd.cut(transactions['discount_depth'], bins=bins, labels=labels, include_lowest=True)
-    discount_analysis = transactions.groupby('discount_bucket').agg({
-        'product_id': 'count',
-        'sales_value': 'mean'
-    }).reset_index()
-    discount_analysis.columns = ['range', 'transactions', 'avg_sales']
     
     # Convert to JavaScript format
     js_data = {
@@ -118,7 +124,6 @@ def load_real_data():
             'withPromotions': round(with_promotions, 2),
             'withoutPromotions': round(without_promotions, 2)
         },
-        'discountDepth': discount_analysis.to_dict('records'),
         'totalHouseholds': int(transactions['household_id'].nunique()),
         'totalTransactions': int(len(transactions)),
         'totalSales': float(transactions['sales_value'].sum())
@@ -126,12 +131,12 @@ def load_real_data():
     
     return js_data
 
-def create_real_standalone_html():
-    """Create HTML with real embedded data"""
+def create_enhanced_html():
+    """Create HTML with enhanced product details and show more functionality"""
     
-    # Generate the real data
-    print("Generating real data from your analysis...")
-    js_data = load_real_data()
+    # Generate the enhanced data
+    print("Generating enhanced data with product names and campaign details...")
+    js_data = load_enhanced_data()
     
     # Convert to JavaScript
     js_data_str = json.dumps(js_data, indent=2)
@@ -158,7 +163,7 @@ def create_real_standalone_html():
             font-weight: bold;
         }
         .container {
-            max-width: 1200px;
+            max-width: 1400px;
         }
         h1, h2, h3, h4 {
             color: #212529;
@@ -203,6 +208,12 @@ def create_real_standalone_html():
         .table-hover tbody tr:hover {
             color: #212529;
             background-color: rgba(0, 0, 0, 0.075);
+        }
+        .hidden-row {
+            display: none;
+        }
+        .btn-show-more {
+            margin-top: 1rem;
         }
     </style>
 </head>
@@ -310,7 +321,7 @@ def create_real_standalone_html():
                 <div class="col-12">
                     <div class="card">
                         <div class="card-header">
-                            <h5 class="card-title mb-0">Top 15 Products by Sales</h5>
+                            <h5 class="card-title mb-0">Top 30 Products by Sales</h5>
                         </div>
                         <div class="card-body">
                             <div class="table-responsive">
@@ -318,14 +329,15 @@ def create_real_standalone_html():
                                     <thead>
                                         <tr>
                                             <th>Product ID</th>
+                                            <th>Product Name</th>
                                             <th>Brand</th>
                                             <th>Category</th>
                                             <th>Department</th>
                                             <th>Sales</th>
                                             <th>Profit</th>
                                             <th>Margin %</th>
-                                            <th>Coupon Used</th>
-                                            <th>Promotion Used</th>
+                                            <th>Coupon Campaign</th>
+                                            <th>Promotion</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -333,6 +345,9 @@ def create_real_standalone_html():
                                     </tbody>
                                 </table>
                             </div>
+                            <button class="btn btn-outline-primary btn-show-more" onclick="toggleMoreRows('topProductsTable', 'topProducts')">
+                                Show More (20 additional)
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -341,7 +356,7 @@ def create_real_standalone_html():
                 <div class="col-12">
                     <div class="card">
                         <div class="card-header">
-                            <h5 class="card-title mb-0">Top 10 Most Profitable Products</h5>
+                            <h5 class="card-title mb-0">Top 30 Most Profitable Products</h5>
                         </div>
                         <div class="card-body">
                             <div class="table-responsive">
@@ -350,13 +365,15 @@ def create_real_standalone_html():
                                         <tr>
                                             <th>Rank</th>
                                             <th>Product ID</th>
+                                            <th>Product Name</th>
                                             <th>Brand</th>
                                             <th>Category</th>
+                                            <th>Department</th>
                                             <th>Sales</th>
                                             <th>Profit</th>
                                             <th>Margin %</th>
-                                            <th>Coupon Used</th>
-                                            <th>Promotion Used</th>
+                                            <th>Coupon Campaign</th>
+                                            <th>Promotion</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -364,6 +381,9 @@ def create_real_standalone_html():
                                     </tbody>
                                 </table>
                             </div>
+                            <button class="btn btn-outline-primary btn-show-more" onclick="toggleMoreRows('topProfitableTable', 'topProfitable')">
+                                Show More (20 additional)
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -381,7 +401,7 @@ def create_real_standalone_html():
                 <div class="col-12">
                     <div class="card">
                         <div class="card-header">
-                            <h5 class="card-title mb-0">Top 10 Manufacturers by Sales</h5>
+                            <h5 class="card-title mb-0">Top 30 Manufacturers by Sales</h5>
                         </div>
                         <div class="card-body">
                             <div class="table-responsive">
@@ -402,6 +422,9 @@ def create_real_standalone_html():
                                     </tbody>
                                 </table>
                             </div>
+                            <button class="btn btn-outline-primary btn-show-more" onclick="toggleMoreRows('manufacturersTable', 'manufacturers')">
+                                Show More (20 additional)
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -495,18 +518,25 @@ def create_real_standalone_html():
             const tbody = document.querySelector('#topProductsTable tbody');
             tbody.innerHTML = '';
             
-            dashboardData.topProducts.forEach(product => {
+            dashboardData.topProducts.forEach((product, index) => {
                 const row = document.createElement('tr');
+                if (index >= 10) {
+                    row.classList.add('hidden-row');
+                }
+                
+                const productName = `${product.brand} ${product.product_type} ${product.package_size}`.trim();
+                
                 row.innerHTML = `
                     <td>${product.product_id}</td>
+                    <td>${productName}</td>
                     <td>${product.brand}</td>
                     <td>${product.product_category}</td>
                     <td>${product.department}</td>
                     <td>$${product.sales_value.toLocaleString()}</td>
                     <td>$${product.profit.toLocaleString()}</td>
                     <td>${product.margin}%</td>
-                    <td>${product.has_coupon ? 'Yes' : 'No'}</td>
-                    <td>${product.has_promo ? 'Yes' : 'No'}</td>
+                    <td>${product.coupon_campaigns}</td>
+                    <td>${product.promotion_weeks}</td>
                 `;
                 tbody.appendChild(row);
             });
@@ -518,16 +548,24 @@ def create_real_standalone_html():
             
             dashboardData.topProfitable.forEach((product, index) => {
                 const row = document.createElement('tr');
+                if (index >= 10) {
+                    row.classList.add('hidden-row');
+                }
+                
+                const productName = `${product.brand} ${product.product_type} ${product.package_size}`.trim();
+                
                 row.innerHTML = `
                     <td>${index + 1}</td>
                     <td>${product.product_id}</td>
+                    <td>${productName}</td>
                     <td>${product.brand}</td>
                     <td>${product.product_category}</td>
+                    <td>${product.department}</td>
                     <td>$${product.sales_value.toLocaleString()}</td>
                     <td>$${product.profit.toLocaleString()}</td>
                     <td>${product.margin}%</td>
-                    <td>${product.has_coupon ? 'Yes' : 'No'}</td>
-                    <td>${product.has_promo ? 'Yes' : 'No'}</td>
+                    <td>${product.coupon_campaigns}</td>
+                    <td>${product.promotion_weeks}</td>
                 `;
                 tbody.appendChild(row);
             });
@@ -537,8 +575,12 @@ def create_real_standalone_html():
             const tbody = document.querySelector('#manufacturersTable tbody');
             tbody.innerHTML = '';
             
-            dashboardData.manufacturers.forEach(mfg => {
+            dashboardData.manufacturers.forEach((mfg, index) => {
                 const row = document.createElement('tr');
+                if (index >= 10) {
+                    row.classList.add('hidden-row');
+                }
+                
                 row.innerHTML = `
                     <td>${mfg.manufacturer_id}</td>
                     <td>${mfg.brand}</td>
@@ -551,15 +593,57 @@ def create_real_standalone_html():
                 tbody.appendChild(row);
             });
         }
+
+        function toggleMoreRows(tableId, dataType) {
+            const table = document.getElementById(tableId);
+            const rows = table.querySelectorAll('tbody tr');
+            const button = event.target;
+            
+            let hiddenRows = 0;
+            rows.forEach((row, index) => {
+                if (row.classList.contains('hidden-row')) {
+                    if (hiddenRows < 20) {
+                        row.classList.remove('hidden-row');
+                        hiddenRows++;
+                    }
+                }
+            });
+            
+            if (hiddenRows === 0) {
+                button.textContent = 'Show Less';
+                button.onclick = function() {
+                    showLessRows(tableId);
+                };
+            }
+        }
+
+        function showLessRows(tableId) {
+            const table = document.getElementById(tableId);
+            const rows = table.querySelectorAll('tbody tr');
+            const button = event.target;
+            
+            let shownRows = 0;
+            rows.forEach((row, index) => {
+                if (index >= 10 && shownRows < 20) {
+                    row.classList.add('hidden-row');
+                    shownRows++;
+                }
+            });
+            
+            button.textContent = 'Show More (20 additional)';
+            button.onclick = function() {
+                toggleMoreRows(tableId, '');
+            };
+        }
     </script>
 </body>
 </html>'''
     
     # Write the new HTML file
-    with open('real_standalone_dashboard.html', 'w') as f:
+    with open('enhanced_dashboard.html', 'w') as f:
         f.write(html_template)
     
-    print("Created real_standalone_dashboard.html with your actual data!")
+    print("Created enhanced_dashboard.html with your actual data!")
     print(f"Total households: {js_data['totalHouseholds']:,}")
     print(f"Total transactions: {js_data['totalTransactions']:,}")
     print(f"Total sales: ${js_data['totalSales']:,.2f}")
@@ -568,4 +652,4 @@ def create_real_standalone_html():
     print(f"Manufacturers: {len(js_data['manufacturers'])}")
 
 if __name__ == "__main__":
-    create_real_standalone_html()
+    create_enhanced_html()

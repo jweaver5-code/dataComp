@@ -1,7 +1,7 @@
 import pandas as pd
 import os
 
-DATA_DIR = "completejourney_py/completejourney_py/data"
+DATA_DIR = "../completejourney_py/completejourney_py/data"
 
 # Collected from prior drill-down outputs
 PRODUCT_IDS = [

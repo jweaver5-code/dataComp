@@ -1,7 +1,7 @@
 import pandas as pd
 import os
 
-DATA_DIR = "completejourney_py/completejourney_py/data"
+DATA_DIR = "../completejourney_py/completejourney_py/data"
 
 def main():
     # Load all required data
@@ -171,27 +171,27 @@ def main():
     
     # Export manufacturer analysis
     mfg_export = mfg_analysis.reset_index()
-    mfg_export.to_csv('outputs/detailed_manufacturer_analysis.csv', index=False)
+    mfg_export.to_csv('../outputs/detailed_manufacturer_analysis.csv', index=False)
     print("✓ Exported: outputs/detailed_manufacturer_analysis.csv")
     
     # Export product analysis
     product_export = significant_products.reset_index()
-    product_export.to_csv('outputs/detailed_product_analysis.csv', index=False)
+    product_export.to_csv('../outputs/detailed_product_analysis.csv', index=False)
     print("✓ Exported: outputs/detailed_product_analysis.csv")
     
     # Export top profitable products
     top_profitable_export = top_profitable.reset_index()
-    top_profitable_export.to_csv('outputs/top_profitable_products.csv', index=False)
+    top_profitable_export.to_csv('../outputs/top_profitable_products.csv', index=False)
     print("✓ Exported: outputs/top_profitable_products.csv")
     
     # Export coupon details for top products
     if not product_coupons.empty:
-        product_coupons.to_csv('outputs/top_products_coupon_details.csv', index=False)
+        product_coupons.to_csv('../outputs/top_products_coupon_details.csv', index=False)
         print("✓ Exported: outputs/top_products_coupon_details.csv")
     
     # Export promotion details for top products
     if not product_promotions.empty:
-        product_promotions.to_csv('outputs/top_products_promotion_details.csv', index=False)
+        product_promotions.to_csv('../outputs/top_products_promotion_details.csv', index=False)
         print("✓ Exported: outputs/top_products_promotion_details.csv")
     
     print("\n" + "=" * 80)

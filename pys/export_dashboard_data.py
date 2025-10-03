@@ -1,7 +1,7 @@
 import os
 import pandas as pd
 
-DATA_DIR = "completejourney_py/completejourney_py/data"
+DATA_DIR = "../completejourney_py/completejourney_py/data"
 OUT_DIR = "outputs"
 
 def ensure_out():

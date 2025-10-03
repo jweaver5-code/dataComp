@@ -1,0 +1,4 @@
+campaign_type,sales_value_sum,sales_value_mean,sales_value_count,profit_sum,profit_mean,quantity_sum,household_id_nunique,product_id_nunique,has_coupon_sum,has_promo_sum,total_transactions,avg_transaction_value,total_profit,avg_profit_per_transaction,unique_households,unique_products,coupon_usage_rate,promo_usage_rate,sales_responsiveness,profit_responsiveness,quantity_responsiveness,campaign_avg_sales,non_campaign_avg_sales,campaign_avg_profit,non_campaign_avg_profit
+Type A,263277.91,3.17,83022,194688.96,2.35,110232,362,8654,4490,44828,83022,3.17,194688.96,2.35,362,8654,5.41,54.0,12.63,10.19,0.92,3.17,2.82,2.35,2.13
+Type B,14626.35,3.82,3825,11479.0,3.0,4790,107,711,666,2401,3825,3.82,11479.0,3.0,107,711,17.41,62.77,61.94,63.6,-5.56,3.82,2.36,3.0,1.83
+Type C,4753.62,2.25,2109,3599.52,1.71,3233,30,143,381,975,2109,2.25,3599.52,1.71,30,143,18.07,46.23,1.83,-9.51,16.97,2.25,2.21,1.71,1.89

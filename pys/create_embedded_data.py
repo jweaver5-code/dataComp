@@ -2,7 +2,7 @@ import pandas as pd
 import json
 import os
 
-DATA_DIR = "completejourney_py/completejourney_py/data"
+DATA_DIR = "../completejourney_py/completejourney_py/data"
 
 def load_and_convert_data():
     """Load all data and convert to JavaScript format"""

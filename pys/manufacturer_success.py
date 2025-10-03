@@ -1,7 +1,7 @@
 import pandas as pd
 import os
 
-DATA_DIR = "completejourney_py/completejourney_py/data"
+DATA_DIR = "../completejourney_py/completejourney_py/data"
 
 def main():
     transactions = pd.read_parquet(os.path.join(DATA_DIR, "transactions.parquet"))[[

@@ -1,7 +1,7 @@
 import pandas as pd
 import os
 
-DATA_DIR = "completejourney_py/completejourney_py/data"
+DATA_DIR = "../completejourney_py/completejourney_py/data"
 
 KEY_DEPARTMENTS = [
     "GROCERY", "DRUG GM", "MEAT", "MEAT-PCKGD", "PRODUCE"
